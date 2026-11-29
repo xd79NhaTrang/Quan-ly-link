@@ -223,6 +223,7 @@
     let currentMode = '';
     let linkData = [];
     let editingId = null;
+    let reorderTimer = null;
 
     function updateClock() {
         const now = new Date();
@@ -250,6 +251,7 @@
         if (mode === 'view') {
             document.getElementById('formSection').style.display = 'none';
             document.getElementById('roleIndicator').innerText = "👁️ Chế độ xem link (Link bảo mật đã bị ẩn)";
+            document.getElementById('roleIndicator').style.color = "#10b981";
             actionHeaders.forEach(el => el.style.display = 'none');
             sheetBtn.style.display = 'none';
             scriptBtn.style.display = 'none';
@@ -257,6 +259,7 @@
         } else {
             document.getElementById('formSection').style.display = 'block';
             document.getElementById('roleIndicator').innerText = "🔓 Chế độ xem link và edit (Hiển thị toàn bộ link bảo mật)";
+            document.getElementById('roleIndicator').style.color = "#10b981";
             actionHeaders.forEach(el => el.style.display = 'table-cell');
             sheetBtn.style.display = 'inline-flex';
             scriptBtn.style.display = 'inline-flex';
@@ -364,21 +367,51 @@
         const targetIdx = idx + direction;
         if (targetIdx < 0 || targetIdx >= linkData.length) return;
 
+        // 1. Hoán đổi vị trí trong mảng
         const temp = linkData[idx];
         linkData[idx] = linkData[targetIdx];
         linkData[targetIdx] = temp;
 
+        // 2. Cập nhật lại id (số dòng thực tế trên Sheet) để nút Sửa không bị lệch
+        linkData.forEach((item, i) => {
+            item.id = i + 2;
+        });
+
         renderTable();
 
-        fetch(WEB_APP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                action: 'reorder',
-                links: linkData
+        // Hiển thị trạng thái đang lưu
+        const indicator = document.getElementById('roleIndicator');
+        indicator.innerText = "⏳ Đang lưu thứ tự lên Google Sheet...";
+        indicator.style.color = "#d97706";
+
+        // 3. Đợi dừng bấm 600ms mới gửi 1 lần để tránh ghi đè
+        clearTimeout(reorderTimer);
+        reorderTimer = setTimeout(() => {
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'reorder',
+                    links: linkData
+                })
             })
-        }).catch(err => console.error("Lỗi lưu thứ tự:", err));
+            .then(res => res.json())
+            .then(res => {
+                if (res.status === 'ok') {
+                    indicator.innerText = "✅ Đã lưu thứ tự vào Google Sheet!";
+                    indicator.style.color = "#10b981";
+                } else {
+                    alert("Lỗi từ Google Sheet: " + (res.message || "Không xác định"));
+                    indicator.innerText = "❌ Lưu thất bại!";
+                    indicator.style.color = "#dc2626";
+                }
+            })
+            .catch(err => {
+                console.error("Lỗi lưu thứ tự:", err);
+                indicator.innerText = "❌ Lỗi kết nối khi lưu thứ tự!";
+                indicator.style.color = "#dc2626";
+            });
+        }, 600);
     }
 
     function submitLink() {
