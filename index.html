@@ -61,9 +61,11 @@
         .badge-secure { background: #fee2e2; color: #dc2626; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; display: inline-block; margin-left: 6px; }
         .badge-public { background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; display: inline-block; margin-left: 6px; }
         
-        .action-cell-wrap { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
-        .btn-move { background: #0284c7; color: #fff; font-size: 11px; padding: 3px 6px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; }
-        .btn-move:hover:not(:disabled) { background: #0369a1; }
+        .action-cell-wrap { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .action-edit-group { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+        .action-move-group { display: flex; flex-direction: column; gap: 3px; }
+        .btn-move { background: #10b981; color: #fff; font-size: 10px; padding: 3px 7px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; line-height: 1.2; }
+        .btn-move:hover:not(:disabled) { background: #059669; }
         .btn-move:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
 
         .edit-mode-banner { background: #fff3cd; color: #856404; padding: 6px; border-radius: 6px; margin-bottom: 8px; font-weight: bold; display: none; text-align: center; border: 1px solid #ffeeba; font-size: 12px; }
@@ -159,7 +161,7 @@
                             <th style="width: 50px; text-align: center;">STT</th>
                             <th>Nội dung link</th>
                             <th style="width: 80px; text-align: center;">Link</th>
-                            <th style="width: 145px; text-align: center; display: none;" class="col-action no-print">Thao tác</th>
+                            <th style="width: 105px; text-align: center; display: none;" class="col-action no-print">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="linkTableBody">
@@ -330,10 +332,14 @@
                 actionHtml = `
                     <td style="text-align:center;" class="col-action">
                         <div class="action-cell-wrap">
-                            <button type="button" class="btn-move" onclick="moveItem(${idx}, -1)" ${isFirst} title="Đưa lên">⬆️</button>
-                            <button type="button" class="btn-move" onclick="moveItem(${idx}, 1)" ${isLast} title="Đưa xuống">⬇️</button>
-                            <button type="button" onclick="editItem(${idx})" style="background:#f59e0b; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; border:none; cursor:pointer;">✏️ Sửa</button>
-                            <button type="button" onclick="deleteItem('${item.stt}')" style="background:#dc3545; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; border:none; cursor:pointer;">🗑️ Xóa</button>
+                            <div class="action-edit-group">
+                                <button type="button" onclick="editItem(${idx})" style="background:#f59e0b; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; border:none; cursor:pointer; width:100%;">✏️ Sửa</button>
+                                <button type="button" onclick="deleteItem('${item.stt}')" style="background:#dc3545; color:#fff; font-size:10px; padding:3px 6px; border-radius:4px; border:none; cursor:pointer; width:100%;">🗑️ Xóa</button>
+                            </div>
+                            <div class="action-move-group">
+                                <button type="button" class="btn-move" onclick="moveItem(${idx}, -1)" ${isFirst} title="Đưa lên">▲</button>
+                                <button type="button" class="btn-move" onclick="moveItem(${idx}, 1)" ${isLast} title="Đưa xuống">▼</button>
+                            </div>
                         </div>
                     </td>
                 `;
