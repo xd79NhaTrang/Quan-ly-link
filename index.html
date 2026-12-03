@@ -159,8 +159,8 @@
                     <thead>
                         <tr>
                             <th style="width: 50px; text-align: center;">STT</th>
-                            <th>Nội dung link</th>
                             <th style="width: 80px; text-align: center;">Link</th>
+                            <th>Nội dung link</th>
                             <th style="width: 105px; text-align: center; display: none;" class="col-action no-print">Thao tác</th>
                         </tr>
                     </thead>
@@ -351,12 +351,12 @@
             let tr = document.createElement('tr');
             tr.innerHTML = `
                 <td style="text-align:center; font-weight:bold;">${item.stt}</td>
+                <td style="text-align:center;">${linkHtml}</td>
                 <td>
                     <div style="font-weight: bold; color: ${item.loai === 'secure' ? '#dc2626' : '#1e293b'};">
                         ${item.noiDung} ${currentMode === 'edit' ? badgeHtml : ''}
                     </div>
                 </td>
-                <td style="text-align:center;">${linkHtml}</td>
                 ${currentMode === 'edit' ? actionHtml : ''}
             `;
             tbody.appendChild(tr);
